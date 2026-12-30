@@ -1,5 +1,10 @@
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi import (
+    FastAPI,
+    HTTPException,
+)
+from fastapi.responses import (
+    FileResponse,
+)
 from pydantic import BaseModel
 
 app = FastAPI()
@@ -18,7 +23,7 @@ class User(BaseModel):
 users_db = {}
 
 
-@app.post("/register")
+@app.post("/api/register")
 async def register(user: User):
   if user.username in users_db:
     raise HTTPException(status_code=400, detail="User already exists")
@@ -26,7 +31,7 @@ async def register(user: User):
   return {"message": "Регистрация успешна"}
 
 
-@app.post("/login")
+@app.post("/api/login")
 async def login(user: User):
   if (
       user.username not in users_db
