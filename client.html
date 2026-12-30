@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Magdognet</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background-color: #f1f2f6; display: flex; flex-direction: column; height: 100vh; }
+        
+        header { background-color: #0088cc; color: white; padding: 15px; text-align: center; font-weight: bold; font-size: 1.25rem; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        
+        #app-container { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+        
+        #auth-container { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); width: 100%; max-width: 400px; }
+        input[type="text"], input[type="password"] { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #ccc; border-radius: 5px; }
+        button { width: 100%; padding: 12px; background-color: #0088cc; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; margin-bottom: 10px; }
+        button:hover { background-color: #0077b6; }
+        
+        #chat-container { display: none; width: 100%; max-width: 600px; height: 80%; background: white; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        #chat-box { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; background-color: #eef2f5; }
+        .message { background: white; padding: 10px 15px; border-radius: 15px; max-width: 70%; word-break: break-word; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+        .message.own { background-color: #e3ffe1; align-self: flex-end; border-top-right-radius: 2px; }
+        .message.other { background-color: white; align-self: flex-start; border-top-left-radius: 2px; }
+        
+        #input-area { display: flex; padding: 15px; background: white; border-top: 1px solid #ddd; }
+        #message-input { flex: 1; padding: 12px; border: 1px solid #ddd; border-radius: 5px; outline: none; }
+        #send-btn { width: auto; padding: 10px 20px; background-color: #0088cc; margin: 0 0 0 10px; }
+    </style>
+</head>
+<body>
+
+    <header>Magdognet</header>
+
+    <div id="app-container">
+        <div id="auth-container">
+            <input type="text" id="username" placeholder="Имя пользователя">
+            <input type="password" id="password" placeholder="Пароль">
+            <button id="reg-btn">Регистрация</button>
+            <button id="login-btn">Вход</button>
+        </div>
+
+        <div id="chat-container">
+            <div id="chat-box"></div>
+            <div id="input-area">
+                <input type="text" id="message-input" placeholder="Сообщение...">
+                <button id="send-btn" onclick="sendMessage()">Отправить</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('reg-btn').addEventListener('click', () => auth('/api/register'));
+        document.getElementById('login-btn').addEventListener('click', () => auth('/api/login'));
+
+        async function auth(endpoint) {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            try {
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    document.getElementById('auth-container').style.display = 'none';
+                    document.getElementById('chat-container').style.display = 'flex';
+                } else {
+                    alert(data.message || data.error);
+                }
+            } catch (err) {
+                alert('Ошибка соединения с сервером');
+            }
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('message-input');
+            const messages = document.getElementById('chat-box');
+
+            if (input.value.trim() !== '') {
+                const msgDiv = document.createElement('div');
+                msgDiv.className = 'message own';
+                msgDiv.innerText = input.value;
+                messages.appendChild(msgDiv);
+                
+                input.value = '';
+                messages.scrollTop = messages.scrollHeight;
+            }
+        }
+
+        document.getElementById('message-input').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+    </script>
+</body>
+</html>
