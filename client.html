@@ -49,11 +49,14 @@
     </div>
 
     <script>
+        let currentUsername = '';
+
         document.getElementById('reg-btn').addEventListener('click', () => auth('/api/register'));
         document.getElementById('login-btn').addEventListener('click', () => auth('/api/login'));
 
         async function auth(endpoint) {
-            const username = document.getElementById('username').value;
+            const usernameInput = document.getElementById('username');
+            const username = usernameInput.value;
             const password = document.getElementById('password').value;
 
             try {
@@ -66,6 +69,7 @@
                 const data = await response.json();
 
                 if (response.ok) {
+                    currentUsername = username;
                     document.getElementById('auth-container').style.display = 'none';
                     document.getElementById('chat-container').style.display = 'flex';
                 } else {
@@ -83,7 +87,7 @@
             if (input.value.trim() !== '') {
                 const msgDiv = document.createElement('div');
                 msgDiv.className = 'message own';
-                msgDiv.innerText = input.value;
+                msgDiv.innerHTML = `<b>${currentUsername || 'Вы'}:</b> ${input.value}`;
                 messages.appendChild(msgDiv);
                 
                 input.value = '';
