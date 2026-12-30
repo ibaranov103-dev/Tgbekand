@@ -1,8 +1,13 @@
-from fastapi import FastAPI, \
-    HTTPException
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 app = FastAPI()
+
+
+@app.get("/")
+async def index():
+  return FileResponse("client.html")
 
 
 class User(BaseModel):
